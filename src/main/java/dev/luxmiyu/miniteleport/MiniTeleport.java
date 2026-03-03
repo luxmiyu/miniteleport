@@ -468,6 +468,18 @@ public class MiniTeleport implements ModInitializer {
                     String homeName = StringArgumentType.getString(context, "name");
                     setWarp(homeName, player, player.getUuid());
 
+                    int maxHomes = Config.get().maxHomes;
+                    Warp[] currentHomes = getWarps(getFile(getServer(context), player.getUuid()));
+
+                    if (currentHomes.length >= maxHomes) {
+                        player.sendMessage(
+                                Text.literal("You have reached the maximum number of homes (" + maxHomes + ").")
+                                        .formatted(Formatting.RED),
+                                false
+                        );
+                        return 0;
+                    }
+
                     player.sendMessage(Text.literal(String.format("Home %s set!", homeName)).formatted(Formatting.AQUA),
                         false);
                     return 1;
@@ -700,6 +712,8 @@ public class MiniTeleport implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Config.load();
+
         CommandRegistrationCallback.EVENT.register(
             (dispatcher, registryAccess, environment) -> registerCommands(dispatcher)
         );
